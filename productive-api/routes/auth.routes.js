@@ -14,6 +14,29 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
+/** NEW ROUTE: CHECK EMAIL */
+router.post("/check-email", async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ error: "Email is required" });
+    }
+
+    /** Check MongoDB for the user */
+    const user = await User.findOne({ email: email });
+
+    if (user) {
+      return res.status(200).json({ exists: true });
+    } else {
+      return res.status(200).json({ exists: false });
+    }
+  } catch (error) {
+    console.error("Check Email Error:", error);
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
 router.route("/signup").post(async (req, res) => {
   const { email, password, firstName, lastName } = req.body;
 
